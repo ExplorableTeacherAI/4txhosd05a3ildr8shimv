@@ -20,6 +20,7 @@ import {
     clozePropsFromDefinition,
     getVariableInfo,
 } from "../variables";
+import { ComplexValue, ImaginaryUnit } from "./complexNumberText";
 
 // ── Palette (ink + one accent per role: input teal, output indigo) ───────────
 
@@ -64,38 +65,7 @@ const toScreenY = (y: number) => PLANE_CY - y * UNIT;
 function ProductOfZAndI() {
     const sourceX = useVar<number>("iTurnSourceX", 3);
     const sourceY = useVar<number>("iTurnSourceY", 2);
-    const real = -sourceY;
-    const imaginary = sourceX;
-
-    const digits = getVariableInfo('productValue')?.color ?? "#22c55e";
-    const unit = getVariableInfo('imaginaryUnit');
-
-    // The digits of the product read in green; the symbol i keeps its own violet.
-    const written =
-        imaginary === 0
-            ? `${real}`
-            : real === 0
-                ? `${imaginary === 1 ? "" : imaginary === -1 ? "-" : imaginary}`
-                : `${real} ${imaginary < 0 ? "-" : "+"} ${Math.abs(imaginary) === 1 ? "" : Math.abs(imaginary)}`;
-
-    return (
-        <>
-            <span style={{ color: digits, fontWeight: 600 }}>{written}</span>
-            {imaginary !== 0 && (
-                <span
-                    style={{
-                        color: unit?.color ?? "#AC8BF9",
-                        backgroundColor: unit?.bgColor ?? "rgba(172, 139, 249, 0.15)",
-                        fontWeight: 600,
-                        borderRadius: "0.25rem",
-                        padding: "0.05em 0.2em",
-                    }}
-                >
-                    i
-                </span>
-            )}
-        </>
-    );
+    return <ComplexValue x={-sourceY} y={sourceX} />;
 }
 
 // ── The bespoke drawing ──────────────────────────────────────────────────────
@@ -516,7 +486,7 @@ export const multiplyingByIBlocks: ReactElement[] = [
 
     <StackLayout key="layout-imultiply-setup" maxWidth="xl">
         <Block id="imultiply-setup" padding="sm">
-            <EditableParagraph id="para-imultiply-setup" blockId="imultiply-setup">Start with the simplest multiplication there is, one number times <InlineSpotColor varName={"imaginaryUnit"} color={"#AC8BF9"} id={"spotColor-1787832810225-fn70e"}>i</InlineSpotColor>. The <InlineLinkedHighlight varName={"iTurnHighlight"} highlightId={"source"} color={"#62D0AD"} bgColor={"rgba(98, 208, 173, 0.2)"} id={"linkedHighlight-1787832810225-1eiq9"}>teal point z</InlineLinkedHighlight> sits at <InlineScrubbleNumber varName={"iTurnSourceX"} defaultValue={3} min={-4} max={4} step={1} color={"#62D0AD"} id={"scrubble-1787832810225-movbf"} /> + <InlineScrubbleNumber varName={"iTurnSourceY"} defaultValue={2} min={-4} max={4} step={1} color={"#62D0AD"} id={"scrubble-1787832810226-6y1rc"} /><InlineSpotColor varName={"imaginaryUnit"} color={"#AC8BF9"} id={"spotColor-1787832810226-tkgjz"}>i</InlineSpotColor>, and the dashed marker beside it is yours: drop it where you think <ProductOfZAndI /> should be, and the answer sweeps in. Does multiplying by <InlineSpotColor varName={"imaginaryUnit"} color={"#AC8BF9"} id={"spotColor-1787832810226-9at5q"}>i</InlineSpotColor> push a point further out, or does it do something else entirely?</EditableParagraph>
+            <EditableParagraph id="para-imultiply-setup" blockId="imultiply-setup">Start with the simplest multiplication there is, one number times <InlineSpotColor varName={"imaginaryUnit"} color={"#AC8BF9"} id={"spotColor-1787832810225-fn70e"}>i</InlineSpotColor>. The <InlineLinkedHighlight varName={"iTurnHighlight"} highlightId={"source"} color={"#62D0AD"} bgColor={"rgba(98, 208, 173, 0.2)"} id={"linkedHighlight-1787832810225-1eiq9"}>teal point z</InlineLinkedHighlight> sits at <InlineScrubbleNumber varName={"iTurnSourceX"} defaultValue={3} min={-4} max={4} step={1} color={"#22c55e"} id={"scrubble-1787832810225-movbf"} /> + <InlineScrubbleNumber varName={"iTurnSourceY"} defaultValue={2} min={-4} max={4} step={1} color={"#22c55e"} id={"scrubble-1787832810226-6y1rc"} /><InlineSpotColor varName={"imaginaryUnit"} color={"#AC8BF9"} id={"spotColor-1787832810226-tkgjz"}>i</InlineSpotColor>, and the dashed marker beside it is yours: drop it where you think <ProductOfZAndI /> should be, and the answer sweeps in. Does multiplying by <InlineSpotColor varName={"imaginaryUnit"} color={"#AC8BF9"} id={"spotColor-1787832810226-9at5q"}>i</InlineSpotColor> push a point further out, or does it do something else entirely?</EditableParagraph>
         </Block>
     </StackLayout>,
 
@@ -597,7 +567,8 @@ export const multiplyingByIBlocks: ReactElement[] = [
     <StackLayout key="layout-imultiply-question-product" maxWidth="xl">
         <Block id="imultiply-question-product" padding="md">
             <EditableParagraph id="para-imultiply-question-product" blockId="imultiply-question-product">
-                Try one you have not seen on the plane yet. Multiplying 4 + i by i lands the point at{" "}
+                Try one you have not seen on the plane yet. Multiplying <ComplexValue x={4} y={1} />{" "}
+                by <ImaginaryUnit /> lands the point at{" "}
                 <InlineFeedback
                     varName="answer_imultiply_product"
                     correctValue="-1 + 4i"

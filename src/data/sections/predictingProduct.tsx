@@ -14,6 +14,7 @@ import {
 import { Figure } from "@/components/molecules";
 import { useVar, useSetVar } from "@/stores";
 import { clamp, useSpring } from "@/lib/motion";
+import { ComplexValue, ImaginaryUnit } from "./complexNumberText";
 import {
     choicePropsFromDefinition,
     clozePropsFromDefinition,
@@ -91,11 +92,7 @@ function TrueProduct() {
     const zy = useVar<number>("predictZY", 1);
     const wx = useVar<number>("predictWX", 1);
     const wy = useVar<number>("predictWY", 2);
-    return (
-        <span style={{ color: OUTPUT, fontWeight: 600 }}>
-            {fmtComplex(zx * wx - zy * wy, zx * wy + zy * wx)}
-        </span>
-    );
+    return <ComplexValue x={zx * wx - zy * wy} y={zx * wy + zy * wx} />;
 }
 
 // ── The bespoke drawing ──────────────────────────────────────────────────────
@@ -391,11 +388,11 @@ export const predictingProductBlocks: ReactElement[] = [
                 <InlineScrubbleNumber varName="predictZX" {...numberPropsFromDefinition(getVariableInfo('predictZX'))} />
                 {" + "}
                 <InlineScrubbleNumber varName="predictZY" {...numberPropsFromDefinition(getVariableInfo('predictZY'))} />
-                i and w ={" "}
+                <ImaginaryUnit /> and w ={" "}
                 <InlineScrubbleNumber varName="predictWX" {...numberPropsFromDefinition(getVariableInfo('predictWX'))} />
                 {" + "}
                 <InlineScrubbleNumber varName="predictWY" {...numberPropsFromDefinition(getVariableInfo('predictWY'))} />
-                i. Handling the parts separately would give <PartByPartResult />, sitting
+                <ImaginaryUnit />. Handling the parts separately would give <PartByPartResult />, sitting
                 comfortably near both, while{" "}
                 <InlineLinkedHighlight
                     varName="predictHighlight"
@@ -430,7 +427,7 @@ export const predictingProductBlocks: ReactElement[] = [
     <StackLayout key="layout-predict-question-square" maxWidth="xl">
         <Block id="predict-question-square" padding="md">
             <EditableParagraph id="para-predict-question-square" blockId="predict-question-square">
-                Multiplying 2 + i by itself gives{" "}
+                Multiplying <ComplexValue x={2} y={1} /> by itself gives{" "}
                 <InlineFeedback
                     varName="answer_predict_square"
                     correctValue="3 + 4i"

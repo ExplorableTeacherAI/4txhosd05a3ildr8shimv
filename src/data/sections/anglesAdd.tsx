@@ -14,6 +14,7 @@ import {
 import { Figure } from "@/components/molecules";
 import { useVar, useSetVar } from "@/stores";
 import { clamp } from "@/lib/motion";
+import { NumberValue } from "./complexNumberText";
 import {
     choicePropsFromDefinition,
     clozePropsFromDefinition,
@@ -81,7 +82,7 @@ const useAnglesHighlight = () => {
 function ProductDirection() {
     const z = useVar<number>("anglesZ", 35);
     const w = useVar<number>("anglesW", 48);
-    return <span style={{ color: OUTPUT, fontWeight: 600 }}>{fmtAngle((z + w) % 360)}</span>;
+    return <NumberValue>{fmtAngle((z + w) % 360)}</NumberValue>;
 }
 
 // ── The bespoke drawing ──────────────────────────────────────────────────────

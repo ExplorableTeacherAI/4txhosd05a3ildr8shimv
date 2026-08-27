@@ -114,7 +114,7 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
         min: -4,
         max: 4,
         step: 1,
-        color: '#62D0AD',
+        color: '#22c55e',
     },
     iTurnSourceY: {
         defaultValue: 2,
@@ -124,7 +124,7 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
         min: -4,
         max: 4,
         step: 1,
-        color: '#62D0AD',
+        color: '#22c55e',
     },
     iTurnGuessX: {
         defaultValue: 4,
@@ -183,7 +183,7 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
         min: 0.4,
         max: 2,
         step: 0.1,
-        color: '#62D0AD',
+        color: '#22c55e',
     },
     lengthsZAngle: {
         defaultValue: 25,
@@ -204,7 +204,7 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
         min: 0.4,
         max: 2,
         step: 0.1,
-        color: '#62D0AD',
+        color: '#22c55e',
     },
     lengthsWAngle: {
         defaultValue: 55,
@@ -237,7 +237,7 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
         min: 0,
         max: 359,
         step: 1,
-        color: '#62D0AD',
+        color: '#22c55e',
     },
     anglesW: {
         defaultValue: 48,
@@ -248,7 +248,7 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
         min: 0,
         max: 359,
         step: 1,
-        color: '#62D0AD',
+        color: '#22c55e',
     },
     anglesHighlight: {
         defaultValue: '',
@@ -269,7 +269,7 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
         min: -2,
         max: 2,
         step: 1,
-        color: '#62D0AD',
+        color: '#22c55e',
     },
     predictZY: {
         defaultValue: 1,
@@ -279,7 +279,7 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
         min: -2,
         max: 2,
         step: 1,
-        color: '#62D0AD',
+        color: '#22c55e',
     },
     predictWX: {
         defaultValue: 1,
@@ -289,7 +289,7 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
         min: -2,
         max: 2,
         step: 1,
-        color: '#62D0AD',
+        color: '#22c55e',
     },
     predictWY: {
         defaultValue: 2,
@@ -299,7 +299,7 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
         min: -2,
         max: 2,
         step: 1,
-        color: '#62D0AD',
+        color: '#22c55e',
     },
     predictGuessX: {
         defaultValue: 3,

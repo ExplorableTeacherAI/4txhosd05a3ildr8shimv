@@ -31,7 +31,8 @@ const INK_STRUCTURE = "#64748B";
 const INK_QUIET = "#CBD5E1";
 const GRID = "#F1F5F9";
 const SOURCE = "#62D0AD"; // z — the input, draggable
-const PRODUCT = "#8E90F5"; // i·z — the output it covaries with
+const PRODUCT = "#22c55e"; // i z — the answer, the same green the prose uses
+const TURN = "#AC8BF9"; // the quarter turn itself, the same violet as the symbol i
 const GUESS = "#94A3B8"; // the student's marker: a placeholder, not a quantity
 const CORRECT = "#22c55e";
 const ATTENTION = "#F7B23B";
@@ -282,9 +283,9 @@ function MultiplyByIDrawing() {
             {/* The quarter turn itself, drawn as far as it has swung. */}
             {answerVisible && (
                 <g opacity={dim("product")} style={{ transition: "opacity 150ms ease-out" }}>
-                    <path d={arcPath} fill="none" stroke={PRODUCT} strokeWidth="2" strokeLinecap="round" opacity={0.75} />
+                    <path d={arcPath} fill="none" stroke={TURN} strokeWidth="2.5" strokeLinecap="round" opacity={0.85} />
                     <g transform={`translate(${toScreenX(sweptX)} ${toScreenY(sweptY)}) rotate(${tangentDegrees})`}>
-                        <polygon points="0,-4.5 9,0 0,4.5" fill={PRODUCT} opacity={0.75} />
+                        <polygon points="0,-4.5 9,0 0,4.5" fill={TURN} opacity={0.85} />
                     </g>
                 </g>
             )}
@@ -443,8 +444,12 @@ function MultiplyByIDrawing() {
                     </text>
                 </g>
                 <g opacity={dim("product")} style={{ transition: "opacity 150ms ease-out" }}>
-                    <text x={RAIL_X} y={162} fill={revealed >= 1 ? PRODUCT : INK_QUIET} fontWeight="600">
-                        {revealed >= 1 ? `i z = ${fmtComplex(productX, productY)}` : "i z = ?"}
+                    <text x={RAIL_X} y={162} fontWeight="600">
+                        <tspan fill={revealed >= 1 ? TURN : INK_QUIET}>i</tspan>
+                        <tspan fill={revealed >= 1 ? INK : INK_QUIET}> z = </tspan>
+                        <tspan fill={revealed >= 1 ? PRODUCT : INK_QUIET}>
+                            {revealed >= 1 ? fmtComplex(productX, productY) : "?"}
+                        </tspan>
                     </text>
                     {revealed >= 1 && (
                         <text x={RAIL_X} y={180} fill={INK} fontSize="11">
@@ -481,7 +486,7 @@ function MultiplyByIFigure() {
                 setVar("iTurnRevealed", 0);
                 setVar("iTurnHighlight", "");
             }}
-            caption="The teal point is z. Drop the dashed marker where you think i times z lands, and the answer sweeps in. Then drag z itself and try another point."
+            caption="The teal point is z. Drop the dashed marker where you think i times z lands, and the green answer sweeps round on the violet turn. Then drag z itself and try another point."
         >
             <MultiplyByIDrawing />
             <InteractionHintSequence
@@ -514,39 +519,7 @@ export const multiplyingByIBlocks: ReactElement[] = [
 
     <StackLayout key="layout-imultiply-setup" maxWidth="xl">
         <Block id="imultiply-setup" padding="sm">
-            <EditableParagraph id="para-imultiply-setup" blockId="imultiply-setup">
-                Start with the simplest multiplication there is, one number times{" "}
-                <InlineSpotColor varName="imaginaryUnit" {...spotColorPropsFromDefinition(getVariableInfo('imaginaryUnit'))}>
-                    i
-                </InlineSpotColor>
-                . The{" "}
-                <InlineLinkedHighlight
-                    varName="iTurnHighlight"
-                    highlightId="source"
-                    {...linkedHighlightPropsFromDefinition(getVariableInfo('iTurnHighlight'))}
-                >
-                    teal point z
-                </InlineLinkedHighlight>{" "}
-                sits at{" "}
-                <InlineScrubbleNumber
-                    varName="iTurnSourceX"
-                    {...numberPropsFromDefinition(getVariableInfo('iTurnSourceX'))}
-                />
-                {" + "}
-                <InlineScrubbleNumber
-                    varName="iTurnSourceY"
-                    {...numberPropsFromDefinition(getVariableInfo('iTurnSourceY'))}
-                />
-                <InlineSpotColor varName="imaginaryUnit" {...spotColorPropsFromDefinition(getVariableInfo('imaginaryUnit'))}>
-                    i
-                </InlineSpotColor>
-                , and the dashed marker beside it is yours: drop it where you think{" "}
-                <ProductOfZAndI /> should be, and the answer sweeps in. Does multiplying by{" "}
-                <InlineSpotColor varName="imaginaryUnit" {...spotColorPropsFromDefinition(getVariableInfo('imaginaryUnit'))}>
-                    i
-                </InlineSpotColor>{" "}
-                push a point further out, or does it do something else entirely?
-            </EditableParagraph>
+            <EditableParagraph id="para-imultiply-setup" blockId="imultiply-setup">Start with the simplest multiplication there is, one number times <InlineSpotColor varName={"imaginaryUnit"} color={"#AC8BF9"} id={"spotColor-1787832810225-fn70e"}>i</InlineSpotColor>. The <InlineLinkedHighlight varName={"iTurnHighlight"} highlightId={"source"} color={"#62D0AD"} bgColor={"rgba(98, 208, 173, 0.2)"} id={"linkedHighlight-1787832810225-1eiq9"}>teal point z</InlineLinkedHighlight> sits at <InlineScrubbleNumber varName={"iTurnSourceX"} defaultValue={3} min={-4} max={4} step={1} color={"#62D0AD"} id={"scrubble-1787832810225-movbf"} /> + <InlineScrubbleNumber varName={"iTurnSourceY"} defaultValue={2} min={-4} max={4} step={1} color={"#62D0AD"} id={"scrubble-1787832810226-6y1rc"} /><InlineSpotColor varName={"imaginaryUnit"} color={"#AC8BF9"} id={"spotColor-1787832810226-tkgjz"}>i</InlineSpotColor>, and the dashed marker beside it is yours: drop it where you think  + 3i should be, and the answer sweeps in. Does multiplying by <InlineSpotColor varName={"imaginaryUnit"} color={"#AC8BF9"} id={"spotColor-1787832810226-9at5q"}>i</InlineSpotColor> push a point further out, or does it do something else entirely?</EditableParagraph>
         </Block>
     </StackLayout>,
 

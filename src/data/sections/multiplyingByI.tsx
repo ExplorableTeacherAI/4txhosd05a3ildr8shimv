@@ -9,6 +9,7 @@ import {
     InlineFeedback,
     InlineLinkedHighlight,
     InlineScrubbleNumber,
+    InlineSpotColor,
     InteractionHintSequence,
 } from "@/components/atoms";
 import { Figure } from "@/components/molecules";
@@ -20,6 +21,7 @@ import {
     getVariableInfo,
     linkedHighlightPropsFromDefinition,
     numberPropsFromDefinition,
+    spotColorPropsFromDefinition,
 } from "../variables";
 
 // ── Palette (ink + one accent per role: input teal, output indigo) ───────────
@@ -486,7 +488,11 @@ export const multiplyingByIBlocks: ReactElement[] = [
     <StackLayout key="layout-imultiply-setup" maxWidth="xl">
         <Block id="imultiply-setup" padding="sm">
             <EditableParagraph id="para-imultiply-setup" blockId="imultiply-setup">
-                Start with the simplest multiplication there is, one number times i. The{" "}
+                Start with the simplest multiplication there is, one number times{" "}
+                <InlineSpotColor varName="imaginaryUnit" {...spotColorPropsFromDefinition(getVariableInfo('imaginaryUnit'))}>
+                    i
+                </InlineSpotColor>
+                . The{" "}
                 <InlineLinkedHighlight
                     varName="iTurnHighlight"
                     highlightId="source"
@@ -504,8 +510,14 @@ export const multiplyingByIBlocks: ReactElement[] = [
                     varName="iTurnSourceY"
                     {...numberPropsFromDefinition(getVariableInfo('iTurnSourceY'))}
                 />
-                i, and the dashed marker beside it is yours: drop it where you think{" "}
-                <ProductOfZAndI /> should be, and the answer sweeps in. Does multiplying by i
+                <InlineSpotColor varName="imaginaryUnit" {...spotColorPropsFromDefinition(getVariableInfo('imaginaryUnit'))}>
+                    i
+                </InlineSpotColor>
+                , and the dashed marker beside it is yours: drop it where you think{" "}
+                <ProductOfZAndI /> should be, and the answer sweeps in. Does multiplying by{" "}
+                <InlineSpotColor varName="imaginaryUnit" {...spotColorPropsFromDefinition(getVariableInfo('imaginaryUnit'))}>
+                    i
+                </InlineSpotColor>{" "}
                 push a point further out, or does it do something else entirely?
             </EditableParagraph>
         </Block>

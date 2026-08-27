@@ -88,6 +88,14 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
     // ─────────────────────────────────────────
     // SECTION: Multiplying by i
     // ─────────────────────────────────────────
+    imaginaryUnit: {
+        defaultValue: 'i',
+        type: 'text',
+        label: 'The imaginary unit i',
+        description: 'Colour identity for the symbol i wherever it appears in the prose',
+        color: '#AC8BF9',
+        bgColor: 'rgba(172, 139, 249, 0.15)',
+    },
     iTurnSourceX: {
         defaultValue: 3,
         type: 'number',

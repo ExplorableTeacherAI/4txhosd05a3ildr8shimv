@@ -1,7 +1,8 @@
 import { type ReactElement } from "react";
 import { Block } from "@/components/templates";
 import { StackLayout } from "@/components/layouts";
-import { EditableH1, EditableParagraph } from "@/components/atoms";
+import { EditableH1, EditableParagraph, InlineSpotColor } from "@/components/atoms";
+import { getVariableInfo, spotColorPropsFromDefinition } from "../variables";
 
 export const complexIntroBlocks: ReactElement[] = [
     <StackLayout key="layout-intro-title" maxWidth="xl">
@@ -29,7 +30,14 @@ export const complexIntroBlocks: ReactElement[] = [
             <EditableParagraph id="para-intro-promise" blockId="intro-promise">
                 It is anything but arbitrary. Every complex product obeys a single rule, and it is a
                 rule about distance and direction rather than about digits. If you can plot a point
-                like 3 + 2i on the plane, you already have everything you need to follow it. By the
+                like{" "}
+                <InlineSpotColor varName="iTurnSourceX" {...spotColorPropsFromDefinition(getVariableInfo('iTurnSourceX'))}>
+                    3 + 2
+                </InlineSpotColor>
+                <InlineSpotColor varName="imaginaryUnit" {...spotColorPropsFromDefinition(getVariableInfo('imaginaryUnit'))}>
+                    i
+                </InlineSpotColor>{" "}
+                on the plane, you already have everything you need to follow it. By the
                 end of this lesson you will be able to say exactly what multiplication does to two
                 complex numbers: it multiplies their distances from the origin and adds their angles.
             </EditableParagraph>

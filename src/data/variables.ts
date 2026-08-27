@@ -88,6 +88,16 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
     // ─────────────────────────────────────────
     // SECTION: Multiplying by i
     // ─────────────────────────────────────────
+    productValue: {
+        defaultValue: 0,
+        type: 'number',
+        label: 'Product value colour',
+        description: 'Colour identity for the digits of a product written in the prose',
+        min: -99,
+        max: 99,
+        step: 1,
+        color: '#22c55e',
+    },
     imaginaryUnit: {
         defaultValue: 'i',
         type: 'text',

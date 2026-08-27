@@ -66,10 +66,37 @@ const toScreenY = (y: number) => PLANE_CY - y * UNIT;
 function ProductOfZAndI() {
     const sourceX = useVar<number>("iTurnSourceX", 3);
     const sourceY = useVar<number>("iTurnSourceY", 2);
+    const real = -sourceY;
+    const imaginary = sourceX;
+
+    const digits = getVariableInfo('productValue')?.color ?? "#22c55e";
+    const unit = getVariableInfo('imaginaryUnit');
+
+    // The digits of the product read in green; the symbol i keeps its own violet.
+    const written =
+        imaginary === 0
+            ? `${real}`
+            : real === 0
+                ? `${imaginary === 1 ? "" : imaginary === -1 ? "-" : imaginary}`
+                : `${real} ${imaginary < 0 ? "-" : "+"} ${Math.abs(imaginary) === 1 ? "" : Math.abs(imaginary)}`;
+
     return (
-        <span style={{ color: PRODUCT, fontWeight: 600 }}>
-            {fmtComplex(-sourceY, sourceX)}
-        </span>
+        <>
+            <span style={{ color: digits, fontWeight: 600 }}>{written}</span>
+            {imaginary !== 0 && (
+                <span
+                    style={{
+                        color: unit?.color ?? "#AC8BF9",
+                        backgroundColor: unit?.bgColor ?? "rgba(172, 139, 249, 0.15)",
+                        fontWeight: 600,
+                        borderRadius: "0.25rem",
+                        padding: "0.05em 0.2em",
+                    }}
+                >
+                    i
+                </span>
+            )}
+        </>
     );
 }
 

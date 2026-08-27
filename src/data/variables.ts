@@ -85,6 +85,86 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
     // ADD YOUR VARIABLES HERE
     // ========================================
 
+    // ─────────────────────────────────────────
+    // SECTION: Multiplying by i
+    // ─────────────────────────────────────────
+    iTurnSourceX: {
+        defaultValue: 3,
+        type: 'number',
+        label: 'Real part of z',
+        description: 'Real part of the starting complex number z on the plane',
+        min: -4,
+        max: 4,
+        step: 1,
+        color: '#62D0AD',
+    },
+    iTurnSourceY: {
+        defaultValue: 2,
+        type: 'number',
+        label: 'Imaginary part of z',
+        description: 'Imaginary part of the starting complex number z on the plane',
+        min: -4,
+        max: 4,
+        step: 1,
+        color: '#62D0AD',
+    },
+    iTurnGuessX: {
+        defaultValue: 4,
+        type: 'number',
+        label: 'Guess real part',
+        description: 'Real part of the position where the student drops their guess for i times z',
+        min: -4,
+        max: 4,
+        step: 1,
+        color: '#94A3B8',
+    },
+    iTurnGuessY: {
+        defaultValue: -1,
+        type: 'number',
+        label: 'Guess imaginary part',
+        description: 'Imaginary part of the position where the student drops their guess for i times z',
+        min: -4,
+        max: 4,
+        step: 1,
+        color: '#94A3B8',
+    },
+    iTurnRevealed: {
+        defaultValue: 0,
+        type: 'number',
+        label: 'Answer revealed',
+        description: 'Set to 1 once the student has dropped their guess and the true product has swept in',
+        min: 0,
+        max: 1,
+        step: 1,
+    },
+    iTurnHighlight: {
+        defaultValue: '',
+        type: 'text',
+        label: 'Multiply by i highlight',
+        description: 'Which element of the multiply-by-i figure is highlighted from the prose',
+        color: '#62D0AD',
+        bgColor: 'rgba(98, 208, 173, 0.2)',
+    },
+    answer_imultiply_distance: {
+        defaultValue: '',
+        type: 'text',
+        label: 'Distance after multiplying by i',
+        description: 'Student answer: distance from the origin after multiplying a 5 unit number by i',
+        placeholder: '???',
+        correctAnswer: ['5', 'five'],
+        color: '#8E90F5',
+    },
+    answer_imultiply_product: {
+        defaultValue: '',
+        type: 'select',
+        label: 'Product of 4 + i and i',
+        description: 'Student answer: where 4 + i lands after being multiplied by i',
+        placeholder: '???',
+        correctAnswer: '-1 + 4i',
+        options: ['4 + 4i', '-1 + 4i', '1 + 4i', '-4 + i'],
+        color: '#8E90F5',
+    },
+
     // Uncomment and modify these examples for your lesson:
 
     /*

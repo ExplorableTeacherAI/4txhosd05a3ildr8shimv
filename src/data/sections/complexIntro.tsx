@@ -16,17 +16,16 @@ export const complexIntroBlocks: ReactElement[] = [
     <StackLayout key="layout-intro-hook" maxWidth="xl">
         <Block id="intro-hook" padding="sm">
             <EditableParagraph id="para-intro-hook" blockId="intro-hook">
-                When a game spins a character to face a new direction, something in the code has to
-                do the turning. Behind a surprising amount of that work sits a piece of mathematics
-                that looks nothing like rotation at first glance: multiplying two{" "}
+                Every time a game turns a character to face a new direction, some piece of code has
+                to work out that turn. The maths doing the work is usually just multiplying two{" "}
                 <InlineTooltip
                     id="tooltip-intro-complex-number"
                     tooltip="A number with two parts, a real part and an imaginary part, written like 3 + 2i."
                 >
                     complex numbers
                 </InlineTooltip>
-                . Multiply two of them together and the answer lands somewhere on the plane that can
-                feel almost arbitrary.
+                , which looks like plain arithmetic and nothing like turning at all. Multiply two of
+                them and the answer lands somewhere on the plane that seems to come out of nowhere.
             </EditableParagraph>
         </Block>
     </StackLayout>,

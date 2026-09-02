@@ -518,6 +518,16 @@ function MultiplyByIFormula() {
     );
 }
 
+
+function ISquaredFormula() {
+    return (
+        <FormulaBlock
+            latex={`\\clr{unit}{i}^2 = \\clr{unit}{i} \\times \\clr{unit}{i} = \\clr{product}{-1}`}
+            colorMap={{ unit: UNIT_TONE, product: PRODUCT_TONE }}
+        />
+    );
+}
+
 export const multiplyingByIBlocks: ReactElement[] = [
     <StackLayout key="layout-imultiply-heading" maxWidth="xl">
         <Block id="imultiply-heading" padding="md">
@@ -590,6 +600,31 @@ export const multiplyingByIBlocks: ReactElement[] = [
     <StackLayout key="layout-imultiply-formula" maxWidth="xl">
         <Block id="imultiply-formula" padding="lg">
             <MultiplyByIFormula />
+        </Block>
+    </StackLayout>,
+
+    <StackLayout key="layout-imultiply-squared" maxWidth="xl">
+        <Block id="imultiply-squared" padding="sm">
+            <EditableParagraph id="para-imultiply-squared" blockId="imultiply-squared">
+                This is also where the strangest fact about <ImaginaryUnit /> comes from. Two quarter
+                turns make a half turn, so park z at{" "}
+                <InlineTrigger varName="iTurnSourceX" value={1} id="trigger-imultiply-one">
+                    one
+                </InlineTrigger>{" "}
+                on the{" "}
+                <InlineTrigger varName="iTurnSourceY" value={0} id="trigger-imultiply-axis-again">
+                    real axis
+                </InlineTrigger>{" "}
+                : the figure swings it up to <ImaginaryUnit />, and repeating that same quarter turn
+                once more would carry it round to <ComplexValue x={-1} y={0} />. Turning twice
+                through a right angle simply leaves you facing backwards.
+            </EditableParagraph>
+        </Block>
+    </StackLayout>,
+
+    <StackLayout key="layout-imultiply-squared-formula" maxWidth="xl">
+        <Block id="imultiply-squared-formula" padding="lg">
+            <ISquaredFormula />
         </Block>
     </StackLayout>,
 

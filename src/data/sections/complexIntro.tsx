@@ -33,18 +33,49 @@ export const complexIntroBlocks: ReactElement[] = [
     <StackLayout key="layout-intro-promise" maxWidth="xl">
         <Block id="intro-promise" padding="sm">
             <EditableParagraph id="para-intro-promise" blockId="intro-promise">
-                It is anything but arbitrary. Every complex product obeys a single rule, and it is a
-                rule about distance and direction rather than about digits. If you can plot a point
-                like <ComplexValue x={3} y={2} tone="z" /> on the{" "}
+                It is anything but arbitrary. Every complex product follows one rule, and the rule
+                is about distance and direction rather than digits.
+            </EditableParagraph>
+        </Block>
+    </StackLayout>,
+
+    <StackLayout key="layout-intro-promise-start" maxWidth="xl">
+        <Block id="intro-promise-start" padding="sm">
+            <EditableParagraph id="para-intro-promise-start" blockId="intro-promise-start">
+                • You already have what you need: plotting a point like{" "}
+                <ComplexValue x={3} y={2} tone="z" /> on the{" "}
                 <InlineTooltip
                     id="tooltip-intro-complex-plane"
                     tooltip="The complex plane: the real part is read across, the imaginary part is read up."
                 >
                     complex plane
                 </InlineTooltip>
-                , you already have everything you need to follow it. By the end of this lesson you
-                will be able to say exactly what multiplication does to two complex numbers: it
-                multiplies their distances from the origin and adds their angles.
+                .
+            </EditableParagraph>
+        </Block>
+    </StackLayout>,
+
+    <StackLayout key="layout-intro-promise-distance" maxWidth="xl">
+        <Block id="intro-promise-distance" padding="sm">
+            <EditableParagraph id="para-intro-promise-distance" blockId="intro-promise-distance">
+                • Multiplying two complex numbers multiplies their distances from the origin.
+            </EditableParagraph>
+        </Block>
+    </StackLayout>,
+
+    <StackLayout key="layout-intro-promise-angle" maxWidth="xl">
+        <Block id="intro-promise-angle" padding="sm">
+            <EditableParagraph id="para-intro-promise-angle" blockId="intro-promise-angle">
+                • At the same time, it adds their angles.
+            </EditableParagraph>
+        </Block>
+    </StackLayout>,
+
+    <StackLayout key="layout-intro-promise-payoff" maxWidth="xl">
+        <Block id="intro-promise-payoff" padding="sm">
+            <EditableParagraph id="para-intro-promise-payoff" blockId="intro-promise-payoff">
+                • By the end of this lesson those two moves will let you place any product yourself,
+                before working anything out.
             </EditableParagraph>
         </Block>
     </StackLayout>,

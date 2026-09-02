@@ -2,7 +2,7 @@ import { type ReactElement } from "react";
 import { Block } from "@/components/templates";
 import { StackLayout } from "@/components/layouts";
 import { EditableH1, EditableParagraph, InlineTooltip } from "@/components/atoms";
-import { ComplexValue } from "./complexNumberText";
+import { ComplexValue, ImaginaryUnit } from "./complexNumberText";
 
 export const complexIntroBlocks: ReactElement[] = [
     <StackLayout key="layout-intro-title" maxWidth="xl">
@@ -20,12 +20,26 @@ export const complexIntroBlocks: ReactElement[] = [
                 to work out that turn. The maths doing the work is usually just multiplying two{" "}
                 <InlineTooltip
                     id="tooltip-intro-complex-number"
-                    tooltip="A number with two parts, a real part and an imaginary part, written like 3 + 2i."
+                    tooltip="Numbers that extend the ordinary number line with a second, imaginary direction."
                 >
                     complex numbers
                 </InlineTooltip>
-                , which looks like plain arithmetic and nothing like turning at all. Multiply two of
-                them and the answer lands somewhere on the plane that seems to come out of nowhere.
+                . Each one is written like <ComplexValue x={3} y={2} tone="z" />, where the 3 is the{" "}
+                <InlineTooltip
+                    id="tooltip-intro-real-part"
+                    tooltip="The ordinary part of the number, counted left and right along the real axis."
+                >
+                    real part
+                </InlineTooltip>{" "}
+                and the 2 is the{" "}
+                <InlineTooltip
+                    id="tooltip-intro-imaginary-part"
+                    tooltip="How many steps of i the number takes, counted up and down the imaginary axis. i is the number whose square is -1."
+                >
+                    imaginary part
+                </InlineTooltip>
+                , counted in steps of <ImaginaryUnit />. Multiply two of them and the answer lands
+                somewhere on the plane that seems to come out of nowhere.
             </EditableParagraph>
         </Block>
     </StackLayout>,

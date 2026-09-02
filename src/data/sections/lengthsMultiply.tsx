@@ -9,9 +9,12 @@ import {
     InlineFeedback,
     InlineLinkedHighlight,
     InlineScrubbleNumber,
+    InlineSpotColor,
+    InlineTooltip,
+    InlineTrigger,
     InteractionHintSequence,
 } from "@/components/atoms";
-import { Figure } from "@/components/molecules";
+import { Figure, FormulaBlock } from "@/components/molecules";
 import { useVar, useSetVar } from "@/stores";
 import { clamp } from "@/lib/motion";
 import {
@@ -20,16 +23,28 @@ import {
     getVariableInfo,
     linkedHighlightPropsFromDefinition,
     numberPropsFromDefinition,
+    scrubVarsFromDefinitions,
+    spotColorPropsFromDefinition,
 } from "../variables";
+import {
+    GRID,
+    INK,
+    INK_QUIET,
+    INK_STRUCTURE,
+    PRODUCT_TINT,
+    PRODUCT_TONE,
+    W_TONE,
+    Z_TONE,
+    Z_TINT,
+    W_TINT,
+    FormulaVarConfig,
+} from "./lessonPalette";
 
 // ── Palette: ink, one accent for the two inputs, one for the output ──────────
 
-const INK = "#334155";
-const INK_STRUCTURE = "#64748B";
-const INK_QUIET = "#CBD5E1";
-const GRID = "#F1F5F9";
-const INPUT = "#62D0AD"; // z and w — the numbers students move
-const OUTPUT = "#8E90F5"; // z w — the distance that answers back
+const Z_INPUT = Z_TONE;        // z — teal in the prose, the plane and the ruler
+const W_INPUT = W_TONE;        // w — sky, so the two numbers never blur together
+const OUTPUT = PRODUCT_TONE;   // z w — the distance that answers back, indigo
 
 // ── Model limits (shared by both views) ──────────────────────────────────────
 
@@ -205,8 +220,8 @@ function PlaneDrawing() {
             </g>
 
             {ray("product", px, py, productRadius, OUTPUT, "z w")}
-            {ray("z", zx, zy, zRadius, INPUT, "z")}
-            {ray("w", wx, wy, wRadius, INPUT, "w")}
+            {ray("z", zx, zy, zRadius, Z_INPUT, "z")}
+            {ray("w", wx, wy, wRadius, W_INPUT, "w")}
 
             {/* The product point — derived, so deliberately not grabbable. */}
             <g opacity={opacity("product")} style={EASE_150}>
@@ -221,11 +236,11 @@ function PlaneDrawing() {
 
             {/* The two draggable numbers. */}
             {([
-                ["z", zx, zy] as const,
-                ["w", wx, wy] as const,
-            ]).map(([id, x, y]) => (
+                ["z", zx, zy, Z_INPUT] as const,
+                ["w", wx, wy, W_INPUT] as const,
+            ]).map(([id, x, y, tone]) => (
                 <g key={`handle-${id}`} opacity={opacity(id)} style={EASE_150}>
-                    <circle cx={planeX(x)} cy={planeY(y)} r={dragging === id ? 11 : 9.5} fill={INPUT} filter="url(#lengths-handle-shadow)" />
+                    <circle cx={planeX(x)} cy={planeY(y)} r={dragging === id ? 11 : 9.5} fill={tone} filter="url(#lengths-handle-shadow)" />
                     <circle
                         cx={planeX(x)}
                         cy={planeY(y)}
@@ -395,8 +410,8 @@ function RulerDrawing() {
             </g>
 
             {tag("product", productRadius, OUTPUT, `zw  ${fmtDistance(productRadius)}`, false)}
-            {tag("z", zRadius, INPUT, `z  ${fmtDistance(zRadius)}`, true)}
-            {tag("w", wRadius, INPUT, `w  ${fmtDistance(wRadius)}`, true)}
+            {tag("z", zRadius, Z_INPUT, `z  ${fmtDistance(zRadius)}`, true)}
+            {tag("w", wRadius, W_INPUT, `w  ${fmtDistance(wRadius)}`, true)}
         </svg>
     );
 }
@@ -417,7 +432,7 @@ function LengthsPlaneFigure() {
         <Figure
             id="lengths-plane"
             onReset={resetLengths(setVar)}
-            caption="Drag either teal number in towards the origin or out towards the edge. The indigo point is their product."
+            caption="Drag the teal number z or the sky number w in towards the origin or out towards the edge. The indigo point is their product."
         >
             <PlaneDrawing />
             <InteractionHintSequence
@@ -425,7 +440,7 @@ function LengthsPlaneFigure() {
                 steps={[
                     {
                         gesture: "drag",
-                        label: "Drag a teal number in or out",
+                        label: "Drag the teal z or the sky w in or out",
                         position: { x: "58%", y: "43%" },
                         dragPath: { type: "line", startOffset: { x: -18, y: 12 }, endOffset: { x: 18, y: -12 } },
                     },
@@ -441,7 +456,7 @@ function LengthsRulerFigure() {
         <Figure
             id="lengths-ruler"
             onReset={resetLengths(setVar)}
-            caption="The same three distances, laid out straight. Drag a teal tag up or down and the plane follows."
+            caption="The same three distances, laid out straight. Drag the teal or sky tag up or down and the plane follows."
         >
             <RulerDrawing />
             <InteractionHintSequence
@@ -449,13 +464,39 @@ function LengthsRulerFigure() {
                 steps={[
                     {
                         gesture: "drag-vertical",
-                        label: "Drag a teal tag up the ruler",
+                        label: "Drag the teal or sky tag up the ruler",
                         position: { x: "44%", y: "62%" },
                         dragPath: { type: "line", startOffset: { x: 0, y: 16 }, endOffset: { x: 0, y: -16 } },
                     },
                 ]}
             />
         </Figure>
+    );
+}
+
+
+// ── The same rule, written as a live formula ─────────────────────────────────
+
+const LENGTHS_FORMULA_VARS: Record<string, FormulaVarConfig> = (() => {
+    const vars: Record<string, FormulaVarConfig> = scrubVarsFromDefinitions(["lengthsZRadius", "lengthsWRadius"]);
+    for (const name of ["lengthsZRadius", "lengthsWRadius"]) {
+        vars[name] = { ...vars[name], formatValue: fmtDistance };
+    }
+    return vars;
+})();
+
+function LengthsFormula() {
+    const zRadius = useVar<number>("lengthsZRadius", 1.6);
+    const wRadius = useVar<number>("lengthsWRadius", 1.5);
+    return (
+        <FormulaBlock
+            latex={`\\bigl|\\clr{z}{z}\\,\\clr{w}{w}\\bigr| = \\scrub{lengthsZRadius} \\times \\scrub{lengthsWRadius} = \\highlight{product}{${fmtDistance(zRadius * wRadius)}}`}
+            colorMap={{ z: Z_INPUT, w: W_INPUT }}
+            variables={LENGTHS_FORMULA_VARS}
+            linkedHighlights={{
+                product: { varName: "lengthsHighlight", color: OUTPUT, bgColor: PRODUCT_TINT },
+            }}
+        />
     );
 }
 
@@ -471,23 +512,50 @@ export const lengthsMultiplyBlocks: ReactElement[] = [
     <StackLayout key="layout-lengths-setup" maxWidth="xl">
         <Block id="lengths-setup" padding="sm">
             <EditableParagraph id="para-lengths-setup" blockId="lengths-setup">
-                A complex number carries two pieces of information, its distance from the origin and
-                its direction. Distance is the half that behaves most simply. With z sitting{" "}
+                A complex number carries two pieces of information, its{" "}
+                <InlineTooltip
+                    id="tooltip-lengths-modulus"
+                    tooltip="Its modulus: how far the point sits from the origin, written with bars as |z|."
+                >
+                    distance from the origin
+                </InlineTooltip>{" "}
+                and its direction. Distance is the half that behaves most simply. With{" "}
+                <InlineLinkedHighlight
+                    varName="lengthsHighlight"
+                    highlightId="z"
+                    id="linked-lengths-z"
+                    color={Z_INPUT}
+                    bgColor={Z_TINT}
+                >
+                    z
+                </InlineLinkedHighlight>{" "}
+                sitting{" "}
                 <InlineScrubbleNumber
                     varName="lengthsZRadius"
                     {...numberPropsFromDefinition(getVariableInfo('lengthsZRadius'))}
                     formatValue={fmtDistance}
                 />{" "}
-                units out and w sitting{" "}
+                units out and{" "}
+                <InlineLinkedHighlight
+                    varName="lengthsHighlight"
+                    highlightId="w"
+                    id="linked-lengths-w"
+                    color={W_INPUT}
+                    bgColor={W_TINT}
+                >
+                    w
+                </InlineLinkedHighlight>{" "}
+                sitting{" "}
                 <InlineScrubbleNumber
                     varName="lengthsWRadius"
                     {...numberPropsFromDefinition(getVariableInfo('lengthsWRadius'))}
                     formatValue={fmtDistance}
                 />
-                , drag either teal number around the plane and watch the tag for{" "}
+                , drag either one around the plane and watch the tag for{" "}
                 <InlineLinkedHighlight
                     varName="lengthsHighlight"
                     highlightId="product"
+                    id="linked-lengths-product"
                     {...linkedHighlightPropsFromDefinition(getVariableInfo('lengthsHighlight'))}
                 >
                     their product
@@ -506,13 +574,28 @@ export const lengthsMultiplyBlocks: ReactElement[] = [
         </Block>
     </SplitLayout>,
 
+    <StackLayout key="layout-lengths-formula" maxWidth="xl">
+        <Block id="lengths-formula" padding="lg">
+            <LengthsFormula />
+        </Block>
+    </StackLayout>,
+
     <StackLayout key="layout-lengths-insight" maxWidth="xl">
         <Block id="lengths-insight" padding="sm">
             <EditableParagraph id="para-lengths-insight" blockId="lengths-insight">
                 The distance of a product is the two distances multiplied, never an average, so it
                 has no reason to land between them. Pull one number inside the dashed line at 1 and
-                the product tag drops below both of them. Push both out instead and the product runs
-                away far faster than either point moves.
+                the product tag drops below both of them. Park{" "}
+                <InlineSpotColor varName="lengthsWRadius" {...spotColorPropsFromDefinition(getVariableInfo('lengthsWRadius'))}>
+                    w
+                </InlineSpotColor>{" "}
+                <InlineTrigger varName="lengthsWRadius" value={1} id="trigger-lengths-unit">
+                    exactly one unit out
+                </InlineTrigger>{" "}
+                and the product tag settles exactly onto the one for{" "}
+                <InlineSpotColor varName="lengthsZRadius" {...spotColorPropsFromDefinition(getVariableInfo('lengthsZRadius'))}>
+                    z
+                </InlineSpotColor>, because multiplying a distance by one changes nothing.
             </EditableParagraph>
         </Block>
     </StackLayout>,

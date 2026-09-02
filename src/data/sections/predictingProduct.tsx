@@ -9,9 +9,10 @@ import {
     InlineFeedback,
     InlineLinkedHighlight,
     InlineScrubbleNumber,
+    InlineTooltip,
     InteractionHintSequence,
 } from "@/components/atoms";
-import { Figure } from "@/components/molecules";
+import { Figure, FormulaBlock } from "@/components/molecules";
 import { useVar, useSetVar } from "@/stores";
 import { clamp, useSpring } from "@/lib/motion";
 import { ComplexValue, ImaginaryUnit } from "./complexNumberText";
@@ -22,18 +23,31 @@ import {
     linkedHighlightPropsFromDefinition,
     numberPropsFromDefinition,
 } from "../variables";
+import {
+    ANSWER_TINT,
+    ANSWER_TONE,
+    ATTENTION_TONE,
+    CORRECT_TONE,
+    GRID,
+    GUESS_TONE,
+    INK,
+    INK_QUIET,
+    INK_STRUCTURE,
+    PRODUCT_TONE,
+    W_TONE,
+    Z_TONE,
+    Z_TINT,
+    W_TINT,
+} from "./lessonPalette";
 
 // ── Palette: the lesson's own — teal inputs, indigo output, grey guess ───────
 
-const INK = "#334155";
-const INK_STRUCTURE = "#64748B";
-const INK_QUIET = "#CBD5E1";
-const GRID = "#F1F5F9";
-const INPUT = "#62D0AD";
-const OUTPUT = "#8E90F5";
-const GUESS = "#94A3B8";
-const CORRECT = "#22c55e";
-const ATTENTION = "#F7B23B";
+const Z_INPUT = Z_TONE;       // z — teal everywhere it appears
+const W_INPUT = W_TONE;       // w — sky, its own identity beside z
+const OUTPUT = PRODUCT_TONE;  // z w — indigo, the answer that travels out
+const GUESS = GUESS_TONE;
+const CORRECT = CORRECT_TONE;
+const ATTENTION = ATTENTION_TONE;
 
 // ── View constants ───────────────────────────────────────────────────────────
 
@@ -178,23 +192,23 @@ function PredictDrawing() {
     const turnRadius = productDistance * UNIT;
     const turnPath = `M ${screenX(stretchEndX)} ${screenY(stretchEndY)} A ${turnRadius} ${turnRadius} 0 ${wAngle * turn > Math.PI ? 1 : 0} 0 ${screenX(liveX)} ${screenY(liveY)}`;
 
-    const factor = (id: string, x: number, y: number, label: string) => (
+    const factor = (id: string, x: number, y: number, label: string, tone: string) => (
         <g key={`factor-${id}`} opacity={opacity(id)} style={EASE_150}>
             {isActive(id) && (
-                <line x1={CX} y1={CY} x2={screenX(x)} y2={screenY(y)} stroke={INPUT} strokeWidth="9" opacity={0.28} strokeLinecap="round" />
+                <line x1={CX} y1={CY} x2={screenX(x)} y2={screenY(y)} stroke={tone} strokeWidth="9" opacity={0.28} strokeLinecap="round" />
             )}
             <line
                 x1={CX}
                 y1={CY}
                 x2={screenX(x)}
                 y2={screenY(y)}
-                stroke={INPUT}
+                stroke={tone}
                 strokeWidth={isActive(id) ? 5 : 3}
                 strokeLinecap="round"
                 style={EASE_150}
             />
-            <circle cx={screenX(x)} cy={screenY(y)} r={dragging === id ? 10 : 8.5} fill={INPUT} filter="url(#predict-handle-shadow)" />
-            <text x={screenX(x) + 16} y={screenY(y) - 12} fill={INPUT} fontSize="12" fontWeight="600" textAnchor="middle">
+            <circle cx={screenX(x)} cy={screenY(y)} r={dragging === id ? 10 : 8.5} fill={tone} filter="url(#predict-handle-shadow)" />
+            <text x={screenX(x) + 16} y={screenY(y) - 12} fill={tone} fontSize="12" fontWeight="600" textAnchor="middle">
                 {label}
             </text>
             <circle
@@ -302,17 +316,17 @@ function PredictDrawing() {
                 </g>
             )}
 
-            {factor("z", zx, zy, "z")}
-            {factor("w", wx, wy, "w")}
+            {factor("z", zx, zy, "z", Z_INPUT)}
+            {factor("w", wx, wy, "w", W_INPUT)}
 
             {/* Readout rail — the two halves of the rule, beside the drawing. */}
             <g fontSize="12" style={{ fontVariantNumeric: "tabular-nums" }}>
                 <g opacity={opacity("z")} style={EASE_150}>
-                    <text x={RAIL_X} y={80} fill={INPUT} fontWeight="600">{`z = ${fmtComplex(zx, zy)}`}</text>
+                    <text x={RAIL_X} y={80} fill={Z_INPUT} fontWeight="600">{`z = ${fmtComplex(zx, zy)}`}</text>
                     <text x={RAIL_X} y={98} fill={INK} fontSize="11">{`${fmtDistance(zDistance)} at ${fmtAngle(zAngle)}`}</text>
                 </g>
                 <g opacity={opacity("w")} style={EASE_150}>
-                    <text x={RAIL_X} y={128} fill={INPUT} fontWeight="600">{`w = ${fmtComplex(wx, wy)}`}</text>
+                    <text x={RAIL_X} y={128} fill={W_INPUT} fontWeight="600">{`w = ${fmtComplex(wx, wy)}`}</text>
                     <text x={RAIL_X} y={146} fill={INK} fontSize="11">{`${fmtDistance(wDistance)} at ${fmtAngle(wAngle)}`}</text>
                 </g>
                 <g opacity={opacity("product")} style={EASE_150}>
@@ -371,6 +385,34 @@ function PredictFigure() {
     );
 }
 
+
+// ── The rule itself, with the two operations left for the student ────────────
+
+function ProductRuleFormula() {
+    return (
+        <FormulaBlock
+            latex={`\\bigl|\\clr{z}{z}\\,\\clr{w}{w}\\bigr| = \\bigl|\\clr{z}{z}\\bigr| \\choice{answer_rule_distance} \\bigl|\\clr{w}{w}\\bigr| \\qquad \\textcolor{${OUTPUT}}{\\theta_{zw}} = \\clr{z}{\\theta_z} \\choice{answer_rule_angle} \\clr{w}{\\theta_w}`}
+            colorMap={{ z: Z_INPUT, w: W_INPUT }}
+            clozeChoices={{
+                answer_rule_distance: {
+                    correctAnswer: "×",
+                    options: ["+", "−", "×", "÷"],
+                    placeholder: "?",
+                    color: ANSWER_TONE,
+                    bgColor: ANSWER_TINT,
+                },
+                answer_rule_angle: {
+                    correctAnswer: "+",
+                    options: ["+", "−", "×", "÷"],
+                    placeholder: "?",
+                    color: ANSWER_TONE,
+                    bgColor: ANSWER_TINT,
+                },
+            }}
+        />
+    );
+}
+
 export const predictingProductBlocks: ReactElement[] = [
     <StackLayout key="layout-predict-heading" maxWidth="xl">
         <Block id="predict-heading" padding="md">
@@ -383,20 +425,46 @@ export const predictingProductBlocks: ReactElement[] = [
     <StackLayout key="layout-predict-setup" maxWidth="xl">
         <Block id="predict-setup" padding="sm">
             <EditableParagraph id="para-predict-setup" blockId="predict-setup">
-                Both halves of the rule act at once, and that is where products get surprising. Take
-                z ={" "}
+                Both halves of the rule act at once, and that is where products get surprising. Take{" "}
+                <InlineLinkedHighlight
+                    varName="predictHighlight"
+                    highlightId="z"
+                    id="linked-predict-z"
+                    color={Z_INPUT}
+                    bgColor={Z_TINT}
+                >
+                    z
+                </InlineLinkedHighlight>{" "}
+                ={" "}
                 <InlineScrubbleNumber varName="predictZX" {...numberPropsFromDefinition(getVariableInfo('predictZX'))} />
                 {" + "}
                 <InlineScrubbleNumber varName="predictZY" {...numberPropsFromDefinition(getVariableInfo('predictZY'))} />
-                <ImaginaryUnit /> and w ={" "}
+                <ImaginaryUnit /> and{" "}
+                <InlineLinkedHighlight
+                    varName="predictHighlight"
+                    highlightId="w"
+                    id="linked-predict-w"
+                    color={W_INPUT}
+                    bgColor={W_TINT}
+                >
+                    w
+                </InlineLinkedHighlight>{" "}
+                ={" "}
                 <InlineScrubbleNumber varName="predictWX" {...numberPropsFromDefinition(getVariableInfo('predictWX'))} />
                 {" + "}
                 <InlineScrubbleNumber varName="predictWY" {...numberPropsFromDefinition(getVariableInfo('predictWY'))} />
-                <ImaginaryUnit />. Handling the parts separately would give <PartByPartResult />, sitting
-                comfortably near both, while{" "}
+                <ImaginaryUnit />.{" "}
+                <InlineTooltip
+                    id="tooltip-predict-part-by-part"
+                    tooltip="Multiplying real with real and imaginary with imaginary. It feels natural, and it is the most common mistake here."
+                >
+                    Handling the parts separately
+                </InlineTooltip>{" "}
+                would give <PartByPartResult />, sitting comfortably near both, while{" "}
                 <InlineLinkedHighlight
                     varName="predictHighlight"
                     highlightId="product"
+                    id="linked-predict-product"
                     {...linkedHighlightPropsFromDefinition(getVariableInfo('predictHighlight'))}
                 >
                     the true product
@@ -410,6 +478,12 @@ export const predictingProductBlocks: ReactElement[] = [
     <StackLayout key="layout-predict-visual" maxWidth="xl">
         <Block id="predict-visual" padding="sm" hasVisualization>
             <PredictFigure />
+        </Block>
+    </StackLayout>,
+
+    <StackLayout key="layout-predict-rule-formula" maxWidth="xl">
+        <Block id="predict-rule-formula" padding="lg">
+            <ProductRuleFormula />
         </Block>
     </StackLayout>,
 
@@ -427,7 +501,7 @@ export const predictingProductBlocks: ReactElement[] = [
     <StackLayout key="layout-predict-question-square" maxWidth="xl">
         <Block id="predict-question-square" padding="md">
             <EditableParagraph id="para-predict-question-square" blockId="predict-question-square">
-                Multiplying <ComplexValue x={2} y={1} /> by itself gives{" "}
+                Multiplying <ComplexValue x={2} y={1} tone="z" /> by itself gives{" "}
                 <InlineFeedback
                     varName="answer_predict_square"
                     correctValue="3 + 4i"

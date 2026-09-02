@@ -9,31 +9,47 @@ import {
     InlineFeedback,
     InlineLinkedHighlight,
     InlineScrubbleNumber,
-    InlineSpotColor,
+    InlineTooltip,
+    InlineTrigger,
     InteractionHintSequence,
 } from "@/components/atoms";
-import { Figure } from "@/components/molecules";
+import { Figure, FormulaBlock } from "@/components/molecules";
 import { useVar, useSetVar } from "@/stores";
 import { clamp, useSpring } from "@/lib/motion";
 import {
     choicePropsFromDefinition,
     clozePropsFromDefinition,
     getVariableInfo,
+    linkedHighlightPropsFromDefinition,
+    numberPropsFromDefinition,
+    scrubVarsFromDefinitions,
 } from "../variables";
 import { ComplexValue, ImaginaryUnit } from "./complexNumberText";
+import {
+    GRID,
+    GUESS_TONE,
+    INK,
+    INK_QUIET,
+    INK_STRUCTURE,
+    PRODUCT_TINT,
+    PRODUCT_TONE,
+    UNIT_TONE,
+    Z_TONE,
+    ATTENTION_TONE,
+    CORRECT_TONE,
+    latexComplex,
+    UNIT_TINT,
+    FormulaVarConfig,
+} from "./lessonPalette";
 
 // ── Palette (ink + one accent per role: input teal, output indigo) ───────────
 
-const INK = "#334155";
-const INK_STRUCTURE = "#64748B";
-const INK_QUIET = "#CBD5E1";
-const GRID = "#F1F5F9";
-const SOURCE = "#62D0AD"; // z — the input, draggable
-const PRODUCT = "#22c55e"; // i z — the answer, the same green the prose uses
-const TURN = "#AC8BF9"; // the quarter turn itself, the same violet as the symbol i
-const GUESS = "#94A3B8"; // the student's marker: a placeholder, not a quantity
-const CORRECT = "#22c55e";
-const ATTENTION = "#F7B23B";
+const SOURCE = Z_TONE;      // z — the input, teal wherever it appears
+const PRODUCT = PRODUCT_TONE; // i z — the answer, indigo wherever it appears
+const TURN = UNIT_TONE;     // the quarter turn itself, the same violet as i
+const GUESS = GUESS_TONE;   // the student's marker: a placeholder, not a quantity
+const CORRECT = CORRECT_TONE;
+const ATTENTION = ATTENTION_TONE;
 
 // ── View constants (viewBox 460 × 340; square plane + right readout rail) ────
 
@@ -453,7 +469,7 @@ function MultiplyByIFigure() {
                 setVar("iTurnRevealed", 0);
                 setVar("iTurnHighlight", "");
             }}
-            caption="The teal point is z. Drop the dashed marker where you think i times z lands, and the green answer sweeps round on the violet turn. Then drag z itself and try another point."
+            caption="The teal point is z. Drop the dashed marker where you think i times z lands, and the indigo answer sweeps round on the violet turn. Then drag z itself and try another point."
         >
             <MultiplyByIDrawing />
             <InteractionHintSequence
@@ -475,6 +491,33 @@ function MultiplyByIFigure() {
     );
 }
 
+
+// ── The same multiplication, written as a live formula ───────────────────────
+
+const I_FORMULA_VARS: Record<string, FormulaVarConfig> = {
+    ...scrubVarsFromDefinitions(["iTurnSourceX", "iTurnSourceY"]),
+};
+I_FORMULA_VARS.iTurnSourceY = {
+    ...I_FORMULA_VARS.iTurnSourceY,
+    // the sign travels with the number, so the formula never reads "+ -2i"
+    formatValue: (v: number) => (v < 0 ? `- ${Math.abs(v)}` : `+ ${v}`),
+};
+
+function MultiplyByIFormula() {
+    const sourceX = useVar<number>("iTurnSourceX", 3);
+    const sourceY = useVar<number>("iTurnSourceY", 2);
+    return (
+        <FormulaBlock
+            latex={`\\clr{unit}{i}\\,\\bigl(\\scrub{iTurnSourceX}\\,\\scrub{iTurnSourceY}\\clr{unit}{i}\\bigr) = \\highlight{product}{${latexComplex(-sourceY, sourceX)}}`}
+            colorMap={{ unit: UNIT_TONE }}
+            variables={I_FORMULA_VARS}
+            linkedHighlights={{
+                product: { varName: "iTurnHighlight", color: PRODUCT_TONE, bgColor: PRODUCT_TINT },
+            }}
+        />
+    );
+}
+
 export const multiplyingByIBlocks: ReactElement[] = [
     <StackLayout key="layout-imultiply-heading" maxWidth="xl">
         <Block id="imultiply-heading" padding="md">
@@ -486,7 +529,39 @@ export const multiplyingByIBlocks: ReactElement[] = [
 
     <StackLayout key="layout-imultiply-setup" maxWidth="xl">
         <Block id="imultiply-setup" padding="sm">
-            <EditableParagraph id="para-imultiply-setup" blockId="imultiply-setup">Start with the simplest multiplication there is, one number times <InlineSpotColor varName={"imaginaryUnit"} color={"#AC8BF9"} id={"spotColor-1787832810225-fn70e"}>i</InlineSpotColor>. The <InlineLinkedHighlight varName={"iTurnHighlight"} highlightId={"source"} color={"#62D0AD"} bgColor={"rgba(98, 208, 173, 0.2)"} id={"linkedHighlight-1787832810225-1eiq9"}>teal point z</InlineLinkedHighlight> sits at <InlineScrubbleNumber varName={"iTurnSourceX"} defaultValue={3} min={-4} max={4} step={1} color={"#22c55e"} id={"scrubble-1787832810225-movbf"} /> + <InlineScrubbleNumber varName={"iTurnSourceY"} defaultValue={2} min={-4} max={4} step={1} color={"#22c55e"} id={"scrubble-1787832810226-6y1rc"} /><InlineSpotColor varName={"imaginaryUnit"} color={"#AC8BF9"} id={"spotColor-1787832810226-tkgjz"}>i</InlineSpotColor>, and the dashed marker beside it is yours: drop it where you think <ProductOfZAndI /> should be, and the answer sweeps in. Does multiplying by <InlineSpotColor varName={"imaginaryUnit"} color={"#AC8BF9"} id={"spotColor-1787832810226-9at5q"}>i</InlineSpotColor> push a point further out, or does it do something else entirely?</EditableParagraph>
+            <EditableParagraph id="para-imultiply-setup" blockId="imultiply-setup">
+                Start with the simplest multiplication there is, one number times{" "}
+                <InlineTooltip
+                    id="tooltip-imultiply-unit"
+                    tooltip="The imaginary unit i: the number one unit from the origin, straight up the imaginary axis."
+                    color={UNIT_TONE}
+                    bgColor={UNIT_TINT}
+                >
+                    i
+                </InlineTooltip>
+                . The{" "}
+                <InlineLinkedHighlight
+                    varName="iTurnHighlight"
+                    highlightId="source"
+                    id="linked-imultiply-source"
+                    {...linkedHighlightPropsFromDefinition(getVariableInfo('iTurnHighlight'))}
+                >
+                    teal point z
+                </InlineLinkedHighlight>{" "}
+                sits at{" "}
+                <InlineScrubbleNumber
+                    varName="iTurnSourceX"
+                    {...numberPropsFromDefinition(getVariableInfo('iTurnSourceX'))}
+                />
+                {" + "}
+                <InlineScrubbleNumber
+                    varName="iTurnSourceY"
+                    {...numberPropsFromDefinition(getVariableInfo('iTurnSourceY'))}
+                />
+                <ImaginaryUnit />, and the dashed marker beside it is yours: drop it where you think{" "}
+                <ProductOfZAndI /> should be, and the answer sweeps in. Does multiplying by{" "}
+                <ImaginaryUnit /> push a point further out, or does it do something else entirely?
+            </EditableParagraph>
         </Block>
     </StackLayout>,
 
@@ -499,20 +574,30 @@ export const multiplyingByIBlocks: ReactElement[] = [
     <StackLayout key="layout-imultiply-insight" maxWidth="xl">
         <Block id="imultiply-insight" padding="sm">
             <EditableParagraph id="para-imultiply-insight" blockId="imultiply-insight">
-                Every point multiplied by i ends up a quarter turn counter clockwise from where it
-                started, at exactly the same distance from the origin. Take z somewhere else and the
-                two distances stay locked together, however far out you push it. Multiplying by i is
-                a turn, never a stretch. So if i turns a point by a quarter, what does a number like
-                2 + 2i do?
+                Every point multiplied by <ImaginaryUnit /> ends up a quarter turn counter clockwise
+                from where it started, at exactly the same distance from the origin. Park z{" "}
+                <InlineTrigger varName="iTurnSourceY" value={0} id="trigger-imultiply-real-axis">
+                    flat on the real axis
+                </InlineTrigger>{" "}
+                and its product jumps straight up onto the imaginary one, no further out than
+                before. Multiplying by <ImaginaryUnit /> is a turn, never a stretch. So if{" "}
+                <ImaginaryUnit /> turns a point by a quarter, what does a number like{" "}
+                <ComplexValue x={2} y={2} tone="w" /> do?
             </EditableParagraph>
+        </Block>
+    </StackLayout>,
+
+    <StackLayout key="layout-imultiply-formula" maxWidth="xl">
+        <Block id="imultiply-formula" padding="lg">
+            <MultiplyByIFormula />
         </Block>
     </StackLayout>,
 
     <StackLayout key="layout-imultiply-question-distance" maxWidth="xl">
         <Block id="imultiply-question-distance" padding="md">
             <EditableParagraph id="para-imultiply-question-distance" blockId="imultiply-question-distance">
-                A different complex number sits 5 units from the origin. After it is multiplied by i,
-                its distance from the origin is{" "}
+                A different complex number sits 5 units from the origin. After it is multiplied by{" "}
+                <ImaginaryUnit />, its distance from the origin is{" "}
                 <InlineFeedback
                     varName="answer_imultiply_distance"
                     correctValue={["5", "five"]}
@@ -567,7 +652,7 @@ export const multiplyingByIBlocks: ReactElement[] = [
     <StackLayout key="layout-imultiply-question-product" maxWidth="xl">
         <Block id="imultiply-question-product" padding="md">
             <EditableParagraph id="para-imultiply-question-product" blockId="imultiply-question-product">
-                Try one you have not seen on the plane yet. Multiplying <ComplexValue x={4} y={1} />{" "}
+                Try one you have not seen on the plane yet. Multiplying <ComplexValue x={4} y={1} tone="z" />{" "}
                 by <ImaginaryUnit /> lands the point at{" "}
                 <InlineFeedback
                     varName="answer_imultiply_product"

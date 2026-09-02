@@ -2,6 +2,7 @@ import { type ReactElement } from "react";
 import { Block } from "@/components/templates";
 import { StackLayout } from "@/components/layouts";
 import { EditableH2, EditableParagraph } from "@/components/atoms";
+import { ImaginaryUnit } from "./complexNumberText";
 
 export const complexConclusionBlocks: ReactElement[] = [
     <StackLayout key="layout-wrapup-heading" maxWidth="xl">
@@ -17,8 +18,9 @@ export const complexConclusionBlocks: ReactElement[] = [
             <EditableParagraph id="para-wrapup-summary" blockId="wrapup-summary">
                 So multiplying complex numbers was never really about the digits. Multiply the
                 distances from the origin, add the angles, and the product is wherever those two
-                instructions leave you. The quarter turn from i was just the smallest case of that
-                rule, a number one unit out at 90 degrees, adding its turn and stretching nothing.
+                instructions leave you. The quarter turn from <ImaginaryUnit /> was just the smallest
+                case of that rule, a number one unit out at 90 degrees, adding its turn and
+                stretching nothing.
             </EditableParagraph>
         </Block>
     </StackLayout>,

@@ -9,9 +9,12 @@ import {
     InlineFeedback,
     InlineLinkedHighlight,
     InlineScrubbleNumber,
+    InlineSpotColor,
+    InlineTooltip,
+    InlineTrigger,
     InteractionHintSequence,
 } from "@/components/atoms";
-import { Figure } from "@/components/molecules";
+import { Figure, FormulaBlock } from "@/components/molecules";
 import { useVar, useSetVar } from "@/stores";
 import { clamp } from "@/lib/motion";
 import { NumberValue } from "./complexNumberText";
@@ -21,15 +24,27 @@ import {
     getVariableInfo,
     linkedHighlightPropsFromDefinition,
     numberPropsFromDefinition,
+    scrubVarsFromDefinitions,
+    spotColorPropsFromDefinition,
 } from "../variables";
+import {
+    INK,
+    INK_QUIET,
+    INK_STRUCTURE,
+    PRODUCT_TINT,
+    PRODUCT_TONE,
+    W_TONE,
+    Z_TONE,
+    Z_TINT,
+    W_TINT,
+    FormulaVarConfig,
+} from "./lessonPalette";
 
 // ── Palette: ink, teal for the two numbers, indigo for their product ─────────
 
-const INK = "#334155";
-const INK_STRUCTURE = "#64748B";
-const INK_QUIET = "#CBD5E1";
-const INPUT = "#62D0AD";
-const OUTPUT = "#8E90F5";
+const Z_INPUT = Z_TONE;       // z — teal in the prose, the arrow and the wedge
+const W_INPUT = W_TONE;       // w — sky, so the second turn reads as its own
+const OUTPUT = PRODUCT_TONE;  // z w — indigo, the direction that answers back
 
 // ── View constants ───────────────────────────────────────────────────────────
 
@@ -206,27 +221,27 @@ function AnglesDrawing() {
                 <path d={wedgePath(WEDGE_PRODUCT, 0, productAngle)} fill={OUTPUT} fillOpacity={isActive("product") ? 0.32 : 0.14} style={EASE_150} />
             </g>
             <g opacity={opacity("z")} style={EASE_150} {...hoverProps("z")}>
-                <path d={wedgePath(WEDGE_Z, 0, zAngle)} fill={INPUT} fillOpacity={isActive("z") ? 0.38 : 0.18} style={EASE_150} />
+                <path d={wedgePath(WEDGE_Z, 0, zAngle)} fill={Z_INPUT} fillOpacity={isActive("z") ? 0.38 : 0.18} style={EASE_150} />
             </g>
             <g opacity={opacity("w")} style={EASE_150} {...hoverProps("w")}>
-                <path d={wedgePath(WEDGE_W, zAngle, zAngle + wAngle)} fill={INPUT} fillOpacity={isActive("w") ? 0.38 : 0.18} style={EASE_150} />
+                <path d={wedgePath(WEDGE_W, zAngle, zAngle + wAngle)} fill={W_INPUT} fillOpacity={isActive("w") ? 0.38 : 0.18} style={EASE_150} />
             </g>
 
-            {wedgeLabel("z", WEDGE_Z, 0, zAngle, INPUT)}
-            {wedgeLabel("w", WEDGE_W, zAngle, wAngle, INPUT)}
+            {wedgeLabel("z", WEDGE_Z, 0, zAngle, Z_INPUT)}
+            {wedgeLabel("w", WEDGE_W, zAngle, wAngle, W_INPUT)}
             {wedgeLabel("product", WEDGE_PRODUCT, 0, productAngle, OUTPUT)}
 
             {arrow("product", px, py, productAngle, OUTPUT, "z w")}
-            {arrow("z", zx, zy, zAngle, INPUT, "z")}
-            {arrow("w", wx, wy, wAngle, INPUT, "w")}
+            {arrow("z", zx, zy, zAngle, Z_INPUT, "z")}
+            {arrow("w", wx, wy, wAngle, W_INPUT, "w")}
 
             {/* Draggable tips — the only grabbable things on the drawing. */}
             {([
-                ["z", zx, zy] as const,
-                ["w", wx, wy] as const,
-            ]).map(([id, x, y]) => (
+                ["z", zx, zy, Z_INPUT] as const,
+                ["w", wx, wy, W_INPUT] as const,
+            ]).map(([id, x, y, tone]) => (
                 <g key={`tip-${id}`} opacity={opacity(id)} style={EASE_150}>
-                    <circle cx={x} cy={y} r={dragging === id ? 11 : 9.5} fill={INPUT} filter="url(#angles-handle-shadow)" />
+                    <circle cx={x} cy={y} r={dragging === id ? 11 : 9.5} fill={tone} filter="url(#angles-handle-shadow)" />
                     <circle
                         cx={x}
                         cy={y}
@@ -245,12 +260,12 @@ function AnglesDrawing() {
             {/* Readout rail — the sum, written out as a sum. */}
             <g fontSize="12" style={{ fontVariantNumeric: "tabular-nums" }}>
                 <g opacity={opacity("z")} style={EASE_150}>
-                    <text x={RAIL_LEFT} y={112} fill={INPUT} fontWeight="600">z</text>
-                    <text x={RAIL_RIGHT} y={112} fill={INPUT} fontWeight="600" textAnchor="end">{fmtAngle(zAngle)}</text>
+                    <text x={RAIL_LEFT} y={112} fill={Z_INPUT} fontWeight="600">z</text>
+                    <text x={RAIL_RIGHT} y={112} fill={Z_INPUT} fontWeight="600" textAnchor="end">{fmtAngle(zAngle)}</text>
                 </g>
                 <g opacity={opacity("w")} style={EASE_150}>
-                    <text x={RAIL_LEFT} y={136} fill={INPUT} fontWeight="600">+ w</text>
-                    <text x={RAIL_RIGHT} y={136} fill={INPUT} fontWeight="600" textAnchor="end">{fmtAngle(wAngle)}</text>
+                    <text x={RAIL_LEFT} y={136} fill={W_INPUT} fontWeight="600">+ w</text>
+                    <text x={RAIL_RIGHT} y={136} fill={W_INPUT} fontWeight="600" textAnchor="end">{fmtAngle(wAngle)}</text>
                 </g>
                 <line x1={RAIL_LEFT} y1={148} x2={RAIL_RIGHT} y2={148} stroke={INK_QUIET} strokeWidth="1.5" opacity={opacity("axes")} />
                 <g opacity={opacity("product")} style={EASE_150}>
@@ -278,7 +293,7 @@ function AnglesFigure() {
                 setVar("anglesW", 48);
                 setVar("anglesHighlight", "");
             }}
-            caption="All three numbers sit one unit out, so only direction can change. Swing either teal arrow and watch its shaded wedge stack into the indigo one."
+            caption="All three numbers sit one unit out, so only direction can change. Swing the teal arrow z or the sky arrow w and watch its shaded wedge stack into the indigo one."
         >
             <AnglesDrawing />
             <InteractionHintSequence
@@ -286,13 +301,40 @@ function AnglesFigure() {
                 steps={[
                     {
                         gesture: "drag-circular",
-                        label: "Swing a teal arrow around the origin",
+                        label: "Swing the teal arrow z or the sky arrow w",
                         position: { x: "58%", y: "31%" },
                         dragPath: { type: "arc", startAngle: -35, endAngle: -95, radius: 34 },
                     },
                 ]}
             />
         </Figure>
+    );
+}
+
+
+// ── The same rule, written as a live formula ─────────────────────────────────
+
+const ANGLES_FORMULA_VARS: Record<string, FormulaVarConfig> = (() => {
+    const vars: Record<string, FormulaVarConfig> = scrubVarsFromDefinitions(["anglesZ", "anglesW"]);
+    for (const name of ["anglesZ", "anglesW"]) {
+        vars[name] = { ...vars[name], formatValue: (v: number) => `${Math.round(v)}^\\circ` };
+    }
+    return vars;
+})();
+
+function AnglesFormula() {
+    const zAngle = useVar<number>("anglesZ", 35);
+    const wAngle = useVar<number>("anglesW", 48);
+    const sum = (zAngle + wAngle) % 360;
+    return (
+        <FormulaBlock
+            latex={`\\text{direction of } \\clr{z}{z}\\,\\clr{w}{w} = \\scrub{anglesZ} + \\scrub{anglesW} = \\highlight{product}{${Math.round(sum)}^\\circ}`}
+            colorMap={{ z: Z_INPUT, w: W_INPUT }}
+            variables={ANGLES_FORMULA_VARS}
+            linkedHighlights={{
+                product: { varName: "anglesHighlight", color: OUTPUT, bgColor: PRODUCT_TINT },
+            }}
+        />
     );
 }
 
@@ -308,14 +350,39 @@ export const anglesAddBlocks: ReactElement[] = [
     <StackLayout key="layout-angles-setup" maxWidth="xl">
         <Block id="angles-setup" padding="sm">
             <EditableParagraph id="para-angles-setup" blockId="angles-setup">
-                Direction is the other half of the story, and it behaves just as simply. With z
+                <InlineTooltip
+                    id="tooltip-angles-argument"
+                    tooltip="A number's direction, or argument, written with the Greek letter theta: the angle its arrow makes with the positive real axis."
+                >
+                    Direction
+                </InlineTooltip>{" "}
+                is the other half of the story, and it behaves just as simply. With{" "}
+                <InlineLinkedHighlight
+                    varName="anglesHighlight"
+                    highlightId="z"
+                    id="linked-angles-z"
+                    color={Z_INPUT}
+                    bgColor={Z_TINT}
+                >
+                    z
+                </InlineLinkedHighlight>{" "}
                 pointing at{" "}
                 <InlineScrubbleNumber
                     varName="anglesZ"
                     {...numberPropsFromDefinition(getVariableInfo('anglesZ'))}
                     formatValue={fmtAngle}
                 />{" "}
-                and w at{" "}
+                and{" "}
+                <InlineLinkedHighlight
+                    varName="anglesHighlight"
+                    highlightId="w"
+                    id="linked-angles-w"
+                    color={W_INPUT}
+                    bgColor={W_TINT}
+                >
+                    w
+                </InlineLinkedHighlight>{" "}
+                at{" "}
                 <InlineScrubbleNumber
                     varName="anglesW"
                     {...numberPropsFromDefinition(getVariableInfo('anglesW'))}
@@ -325,12 +392,13 @@ export const anglesAddBlocks: ReactElement[] = [
                 <InlineLinkedHighlight
                     varName="anglesHighlight"
                     highlightId="product"
+                    id="linked-angles-product"
                     {...linkedHighlightPropsFromDefinition(getVariableInfo('anglesHighlight'))}
                 >
                     their product
                 </InlineLinkedHighlight>{" "}
                 swings round to <ProductDirection />, nowhere near the 1680° that multiplying the
-                angles would give. Swing either teal arrow and watch the two shaded wedges stack.
+                angles would give. Swing either arrow and watch the two shaded wedges stack.
             </EditableParagraph>
         </Block>
     </StackLayout>,
@@ -341,14 +409,25 @@ export const anglesAddBlocks: ReactElement[] = [
         </Block>
     </StackLayout>,
 
+    <StackLayout key="layout-angles-formula" maxWidth="xl">
+        <Block id="angles-formula" padding="lg">
+            <AnglesFormula />
+        </Block>
+    </StackLayout>,
+
     <StackLayout key="layout-angles-insight" maxWidth="xl">
         <Block id="angles-insight" padding="sm">
             <EditableParagraph id="para-angles-insight" blockId="angles-insight">
                 Angles add, they never multiply, and the total wraps around once it passes a full
                 turn. Push the two arrows round until the sum climbs past 360° and the product
-                reappears from the other side, one whole turn behind. This is also the quarter turn
-                from earlier: i points at 90°, so multiplying by it adds 90° and touches nothing
-                else.
+                reappears from the other side, one whole turn behind. Give{" "}
+                <InlineSpotColor varName="anglesW" {...spotColorPropsFromDefinition(getVariableInfo('anglesW'))}>
+                    w
+                </InlineSpotColor>{" "}
+                <InlineTrigger varName="anglesW" value={90} id="trigger-angles-quarter-turn">
+                    the direction of i
+                </InlineTrigger>{" "}
+                and this becomes the quarter turn from earlier: 90° added, nothing else touched.
             </EditableParagraph>
         </Block>
     </StackLayout>,

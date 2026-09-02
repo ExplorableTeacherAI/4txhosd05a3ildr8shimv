@@ -96,7 +96,7 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
         min: -99,
         max: 99,
         step: 1,
-        color: '#22c55e',
+        color: '#8E90F5',
     },
     imaginaryUnit: {
         defaultValue: 'i',
@@ -114,7 +114,7 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
         min: -4,
         max: 4,
         step: 1,
-        color: '#22c55e',
+        color: '#62D0AD',
     },
     iTurnSourceY: {
         defaultValue: 2,
@@ -124,7 +124,7 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
         min: -4,
         max: 4,
         step: 1,
-        color: '#22c55e',
+        color: '#62D0AD',
     },
     iTurnGuessX: {
         defaultValue: 4,
@@ -170,7 +170,8 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
         description: 'Student answer: distance from the origin after multiplying a 5 unit number by i',
         placeholder: '???',
         correctAnswer: ['5', 'five'],
-        color: '#8E90F5',
+        color: '#DB5A9D',
+        bgColor: 'rgba(219, 90, 157, 0.15)',
     },
     // ─────────────────────────────────────────
     // SECTION: Lengths Multiply
@@ -183,7 +184,7 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
         min: 0.4,
         max: 2,
         step: 0.1,
-        color: '#22c55e',
+        color: '#62D0AD',
     },
     lengthsZAngle: {
         defaultValue: 25,
@@ -204,7 +205,7 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
         min: 0.4,
         max: 2,
         step: 0.1,
-        color: '#22c55e',
+        color: '#62CCF9',
     },
     lengthsWAngle: {
         defaultValue: 55,
@@ -215,7 +216,7 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
         min: 0,
         max: 360,
         step: 1,
-        color: '#62D0AD',
+        color: '#62CCF9',
     },
     lengthsHighlight: {
         defaultValue: '',
@@ -237,7 +238,7 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
         min: 0,
         max: 359,
         step: 1,
-        color: '#22c55e',
+        color: '#62D0AD',
     },
     anglesW: {
         defaultValue: 48,
@@ -248,7 +249,7 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
         min: 0,
         max: 359,
         step: 1,
-        color: '#22c55e',
+        color: '#62CCF9',
     },
     anglesHighlight: {
         defaultValue: '',
@@ -269,7 +270,7 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
         min: -2,
         max: 2,
         step: 1,
-        color: '#22c55e',
+        color: '#62D0AD',
     },
     predictZY: {
         defaultValue: 1,
@@ -279,7 +280,7 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
         min: -2,
         max: 2,
         step: 1,
-        color: '#22c55e',
+        color: '#62D0AD',
     },
     predictWX: {
         defaultValue: 1,
@@ -289,7 +290,7 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
         min: -2,
         max: 2,
         step: 1,
-        color: '#22c55e',
+        color: '#62CCF9',
     },
     predictWY: {
         defaultValue: 2,
@@ -299,7 +300,7 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
         min: -2,
         max: 2,
         step: 1,
-        color: '#22c55e',
+        color: '#62CCF9',
     },
     predictGuessX: {
         defaultValue: 3,
@@ -346,7 +347,8 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
         placeholder: '???',
         correctAnswer: '3 + 4i',
         options: ['4 + i', '3 + 4i', '4 + 2i', '2 + 2i'],
-        color: '#8E90F5',
+        color: '#DB5A9D',
+        bgColor: 'rgba(219, 90, 157, 0.15)',
     },
     answer_predict_angle: {
         defaultValue: '',
@@ -355,7 +357,8 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
         description: 'Student answer: direction of the product of numbers at 50 and 70 degrees',
         placeholder: '???',
         correctAnswer: ['120', '120°', '120 degrees'],
-        color: '#8E90F5',
+        color: '#DB5A9D',
+        bgColor: 'rgba(219, 90, 157, 0.15)',
     },
     answer_angles_sum: {
         defaultValue: '',
@@ -364,7 +367,8 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
         description: 'Student answer: direction of the product of numbers at 20 and 30 degrees',
         placeholder: '???',
         correctAnswer: ['50', '50°', '50 degrees'],
-        color: '#8E90F5',
+        color: '#DB5A9D',
+        bgColor: 'rgba(219, 90, 157, 0.15)',
     },
     answer_angles_wrap: {
         defaultValue: '',
@@ -374,7 +378,8 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
         placeholder: '???',
         correctAnswer: '40°',
         options: ['400°', '40°', '100°', '0°'],
-        color: '#8E90F5',
+        color: '#DB5A9D',
+        bgColor: 'rgba(219, 90, 157, 0.15)',
     },
     answer_lengths_shrink: {
         defaultValue: '',
@@ -383,7 +388,8 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
         description: 'Student answer: distance of the product of a 3 unit and a 0.5 unit number',
         placeholder: '???',
         correctAnswer: ['1.5', '1,5', '3/2'],
-        color: '#8E90F5',
+        color: '#DB5A9D',
+        bgColor: 'rgba(219, 90, 157, 0.15)',
     },
     answer_lengths_grow: {
         defaultValue: '',
@@ -398,7 +404,8 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
             'further out, at 6 units',
             'further out, at 9 units',
         ],
-        color: '#8E90F5',
+        color: '#DB5A9D',
+        bgColor: 'rgba(219, 90, 157, 0.15)',
     },
     answer_imultiply_product: {
         defaultValue: '',
@@ -408,7 +415,34 @@ export const variableDefinitions: Record<string, VariableDefinition> = {
         placeholder: '???',
         correctAnswer: '-1 + 4i',
         options: ['4 + 4i', '-1 + 4i', '1 + 4i', '-4 + i'],
-        color: '#8E90F5',
+        color: '#DB5A9D',
+        bgColor: 'rgba(219, 90, 157, 0.15)',
+    },
+
+    // ─────────────────────────────────────────
+    // SECTION: Predicting the Product — the rule, written as a formula
+    // ─────────────────────────────────────────
+    answer_rule_distance: {
+        defaultValue: '',
+        type: 'select',
+        label: 'How the two distances combine',
+        description: 'Student answer inside the rule formula: the operation that combines the two distances',
+        placeholder: '?',
+        correctAnswer: '×',
+        options: ['+', '−', '×', '÷'],
+        color: '#DB5A9D',
+        bgColor: 'rgba(219, 90, 157, 0.15)',
+    },
+    answer_rule_angle: {
+        defaultValue: '',
+        type: 'select',
+        label: 'How the two angles combine',
+        description: 'Student answer inside the rule formula: the operation that combines the two angles',
+        placeholder: '?',
+        correctAnswer: '+',
+        options: ['+', '−', '×', '÷'],
+        color: '#DB5A9D',
+        bgColor: 'rgba(219, 90, 157, 0.15)',
     },
 
     // Uncomment and modify these examples for your lesson:
